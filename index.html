@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do List</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      background-color: #f3f4f6;
+      color: #1f2937;
+    }
+    nav {
+      background-color: #ffffff;
+      border-bottom: 1px solid #d1d5db;
+      padding: 14px 20px;
+    }
+    .nav-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-title {
+      font-weight: bold;
+      font-size: 16px;
+    }
+    .nav-count {
+      font-size: 13px;
+      color: #4b5563;
+    }
+    main {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+    .kiri {
+      flex: 1;
+      min-width: 260px;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      padding: 16px;
+    }
+    .kanan {
+      flex: 2;
+      min-width: 300px;
+    }
+    h2 {
+      font-size: 14px;
+      margin: 0 0 12px 0;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+    .btn-tambah {
+      width: 100%;
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 9px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-tambah:hover {
+      background-color: #1d4ed8;
+    }
+    .toolbar {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      padding: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .toolbar input {
+      flex: 1;
+      min-width: 150px;
+      margin-bottom: 0;
+    }
+    .filter-group {
+      display: flex;
+      gap: 4px;
+    }
+    .btn-filter {
+      padding: 7px 12px;
+      font-size: 12px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #374151;
+      cursor: pointer;
+    }
+    .btn-filter.aktif {
+      background: #1f2937;
+      color: #ffffff;
+      border-color: #1f2937;
+    }
+    .todo-item {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .todo-left {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      word-break: break-word;
+    }
+    .todo-left input[type="checkbox"] {
+      margin-top: 3px;
+      cursor: pointer;
+    }
+    .todo-title {
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .todo-desc {
+      font-size: 13px;
+      color: #4b5563;
+    }
+    .selesai {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+    .btn-hapus {
+      background: none;
+      border: none;
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-hapus:hover {
+      text-decoration: underline;
+    }
+    .kosong {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      padding: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-inner">
+      <div class="nav-title">To-Do List</div>
+      <div class="nav-count" id="infoJumlah">0 todo</div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Form Kiri -->
+    <section class="kiri">
+      <h2>Tambah Todo</h2>
+      <form id="formTodo">
+        <label for="inputNama">Nama Todo</label>
+        <input type="text" id="inputNama" placeholder="Contoh: Tugas bikin web" required />
+
+        <label for="inputDeskripsi">Deskripsi Todo</label>
+        <textarea id="inputDeskripsi" rows="3" placeholder="Tulis deskripsi..." required></textarea>
+
+        <button type="submit" class="btn-tambah">Tambah</button>
+      </form>
+    </section>
+
+    <!-- Daftar Kanan -->
+    <section class="kanan">
+      <div class="toolbar">
+        <input type="text" id="inputCari" placeholder="Cari nama todo..." />
+        <div class="filter-group">
+          <button type="button" class="btn-filter aktif" data-filter="semua">Semua</button>
+          <button type="button" class="btn-filter" data-filter="belum">Belum</button>
+          <button type="button" class="btn-filter" data-filter="selesai">Selesai</button>
+        </div>
+      </div>
+
+      <div id="wadahTodo"></div>
+    </section>
+  </main>
+
+  <script>
+    const formTodo = document.getElementById('formTodo');
+    const inputNama = document.getElementById('inputNama');
+    const inputDeskripsi = document.getElementById('inputDeskripsi');
+    const inputCari = document.getElementById('inputCari');
+    const wadahTodo = document.getElementById('wadahTodo');
+    const infoJumlah = document.getElementById('infoJumlah');
+    const tombolFilter = document.querySelectorAll('.btn-filter');
+
+    let dataTodo = JSON.parse(localStorage.getItem('pce_todos')) || [];
+    let filterAktif = 'semua';
+
+    function simpan() {
+      localStorage.setItem('pce_todos', JSON.stringify(dataTodo));
+    }
+
+    function escapeHtml(teks) {
+      return teks.replace(/[&<>"']/g, function(h) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[h];
+      });
+    }
+
+    function render() {
+      const kata = inputCari.value.trim().toLowerCase();
+
+      const hasil = dataTodo.filter(function(item) {
+        const cocokNama = item.title.toLowerCase().includes(kata);
+        const cocokStatus =
+          filterAktif === 'semua' ||
+          (filterAktif === 'belum' && !item.completed) ||
+          (filterAktif === 'selesai' && item.completed);
+        return cocokNama && cocokStatus;
+      });
+
+      const belum = dataTodo.filter(function(item) { return !item.completed; }).length;
+      infoJumlah.textContent = belum + ' belum selesai / ' + dataTodo.length + ' total';
+
+      wadahTodo.innerHTML = '';
+
+      if (hasil.length === 0) {
+        wadahTodo.innerHTML = '<div class="kosong">Belum ada data todo.</div>';
+        return;
+      }
+
+      hasil.forEach(function(item) {
+        const div = document.createElement('div');
+        div.className = 'todo-item';
+        div.innerHTML = `
+          <div class="todo-left">
+            <input type="checkbox" ${item.completed ? 'checked' : ''} onchange="ubahStatus(${item.id})" />
+            <div>
+              <div class="todo-title ${item.completed ? 'selesai' : ''}">${escapeHtml(item.title)}</div>
+              <div class="todo-desc ${item.completed ? 'selesai' : ''}">${escapeHtml(item.desc)}</div>
+            </div>
+          </div>
+          <button class="btn-hapus" onclick="hapusTodo(${item.id})">Hapus</button>
+        `;
+        wadahTodo.appendChild(div);
+      });
+    }
+
+    formTodo.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const title = inputNama.value.trim();
+      const desc = inputDeskripsi.value.trim();
+      if (!title || !desc) return;
+
+      dataTodo.unshift({
+        id: Date.now(),
+        title: title,
+        desc: desc,
+        completed: false
+      });
+
+      simpan();
+      formTodo.reset();
+      render();
+    });
+
+    window.ubahStatus = function(id) {
+      dataTodo = dataTodo.map(function(item) {
+        if (item.id === id) {
+          return { ...item, completed: !item.completed };
+        }
+        return item;
+      });
+      simpan();
+      render();
+    };
+
+    window.hapusTodo = function(id) {
+      dataTodo = dataTodo.filter(function(item) {
+        return item.id !== id;
+      });
+      simpan();
+      render();
+    };
+
+    inputCari.addEventListener('input', render);
+
+    tombolFilter.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        filterAktif = btn.dataset.filter;
+        tombolFilter.forEach(function(b) { b.classList.remove('aktif'); });
+        btn.classList.add('aktif');
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
